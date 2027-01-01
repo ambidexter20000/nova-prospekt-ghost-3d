@@ -1,0 +1,37 @@
+name: Build NovaProspektGhost (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "**.py"
+      - ".github/workflows/build-win.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ursina pillow numpy pyinstaller
+
+      - name: Build executable
+        run: |
+          pyinstaller --collect-all ursina --collect-all panda3d --hidden-import assets_gen --hidden-import world_builder --hidden-import story_ui --onefile --windowed --name NovaProspektGhost main.py
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: novaprospekt-ghost-win
+          path: dist/NovaProspektGhost.exe
+          if-no-files-found: error
